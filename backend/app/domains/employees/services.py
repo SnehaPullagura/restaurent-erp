@@ -71,8 +71,12 @@ class WorkforceService:
             raise NotFoundException("AttendanceRecord", data.attendance_id)
 
         now = datetime.now(timezone.utc)
+        in_time = att.clock_in_time
+        if in_time.tzinfo is None:
+            in_time = in_time.replace(tzinfo=timezone.utc)
+
         att.clock_out_time = now
-        diff_hours = (now - att.clock_in_time).total_seconds() / 3600.0
+        diff_hours = (now - in_time).total_seconds() / 3600.0
         att.total_worked_hours = round(diff_hours, 2)
         att.overtime_hours = max(0.0, round(diff_hours - 8.0, 2))
 

@@ -1,4 +1,5 @@
 import random
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import List, Optional
 from sqlalchemy import select, update
@@ -12,12 +13,14 @@ from app.domains.orders.schemas import ApplyDiscountRequest, OrderCreate
 from app.domains.tables.models import DiningTable
 
 
+@dataclass
 class OrderCreatedEvent(DomainEvent):
     order_id: str = ""
     branch_id: str = ""
     table_id: Optional[str] = None
 
 
+@dataclass
 class OrderCompletedEvent(DomainEvent):
     order_id: str = ""
     branch_id: str = ""

@@ -30,7 +30,7 @@ class Recipe(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     version = Column(Integer, default=1, nullable=False)
 
-    items = relationship("RecipeItem", back_populates="recipe", cascade="all, delete-orphan")
+    items = relationship("RecipeItem", back_populates="recipe", cascade="all, delete-orphan", lazy="selectin")
 
 
 class RecipeItem(Base):
@@ -43,5 +43,5 @@ class RecipeItem(Base):
     waste_percentage = Column(Float, default=0.0, nullable=False)
     unit_cost = Column(Float, default=0.0, nullable=False)  # Snapshot of unit cost at recipe creation
 
-    recipe = relationship("Recipe", back_populates="items")
+    recipe = relationship("Recipe", back_populates="items", lazy="selectin")
     ingredient = relationship("Ingredient", lazy="selectin")

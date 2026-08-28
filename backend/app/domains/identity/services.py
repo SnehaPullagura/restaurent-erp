@@ -87,7 +87,13 @@ class IdentityService:
         session_res = await db.execute(session_query)
         session = session_res.scalar_one_or_none()
 
-        if not session or session.expires_at < datetime.now(timezone.utc):
+        if not session:
+            raise UnauthorizedException("Refresh token session expired or revoked")
+
+        exp_time = session.expires_at
+        if exp_time.tzinfo is None:
+            exp_time = exp_time.replace(tzinfo=timezone.utc)
+        if exp_time < datetime.now(timezone.utc):
             raise UnauthorizedException("Refresh token session expired or revoked")
 
         # Revoke old session (Rotation)

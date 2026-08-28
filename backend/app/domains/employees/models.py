@@ -23,8 +23,8 @@ class Employee(Base):
     join_date = Column(Date, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    attendance_records = relationship("AttendanceRecord", back_populates="employee", cascade="all, delete-orphan")
-    payslips = relationship("Payslip", back_populates="employee", cascade="all, delete-orphan")
+    attendance_records = relationship("AttendanceRecord", back_populates="employee", cascade="all, delete-orphan", lazy="selectin")
+    payslips = relationship("Payslip", back_populates="employee", cascade="all, delete-orphan", lazy="selectin")
 
 
 class ShiftTemplate(Base):
@@ -50,7 +50,7 @@ class AttendanceRecord(Base):
     overtime_hours = Column(Float, default=0.0, nullable=False)
     status = Column(String(20), default="PRESENT", nullable=False)  # PRESENT, HALF_DAY, ABSENT, ON_LEAVE
 
-    employee = relationship("Employee", back_populates="attendance_records")
+    employee = relationship("Employee", back_populates="attendance_records", lazy="selectin")
 
 
 class PayrollRun(Base):
@@ -66,7 +66,7 @@ class PayrollRun(Base):
     status = Column(String(30), default="DRAFT", nullable=False)  # DRAFT, APPROVED, DISBURSED
     processed_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 
-    payslips = relationship("Payslip", back_populates="payroll_run", cascade="all, delete-orphan")
+    payslips = relationship("Payslip", back_populates="payroll_run", cascade="all, delete-orphan", lazy="selectin")
 
 
 class Payslip(Base):
@@ -81,5 +81,5 @@ class Payslip(Base):
     net_salary = Column(Float, nullable=False)
     payment_status = Column(String(20), default="PENDING", nullable=False)  # PENDING, PAID
 
-    payroll_run = relationship("PayrollRun", back_populates="payslips")
-    employee = relationship("Employee", back_populates="payslips")
+    payroll_run = relationship("PayrollRun", back_populates="payslips", lazy="selectin")
+    employee = relationship("Employee", back_populates="payslips", lazy="selectin")

@@ -12,7 +12,7 @@ class Floor(Base):
     level_number = Column(Integer, default=1, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    sections = relationship("Section", back_populates="floor", cascade="all, delete-orphan")
+    sections = relationship("Section", back_populates="floor", cascade="all, delete-orphan", lazy="selectin")
 
 
 class Section(Base):
@@ -24,8 +24,8 @@ class Section(Base):
     is_smoking = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    floor = relationship("Floor", back_populates="sections")
-    tables = relationship("DiningTable", back_populates="section", cascade="all, delete-orphan")
+    floor = relationship("Floor", back_populates="sections", lazy="selectin")
+    tables = relationship("DiningTable", back_populates="section", cascade="all, delete-orphan", lazy="selectin")
 
 
 class DiningTable(Base):
@@ -43,8 +43,8 @@ class DiningTable(Base):
     qr_code_url = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    section = relationship("Section", back_populates="tables")
-    sessions = relationship("TableSession", back_populates="dining_table", cascade="all, delete-orphan")
+    section = relationship("Section", back_populates="tables", lazy="selectin")
+    sessions = relationship("TableSession", back_populates="dining_table", cascade="all, delete-orphan", lazy="selectin")
 
 
 class TableSession(Base):
@@ -58,4 +58,4 @@ class TableSession(Base):
     closed_at = Column(DateTime(timezone=True), nullable=True)
     status = Column(String(20), default="ACTIVE", nullable=False, index=True)  # ACTIVE, CLOSED
 
-    dining_table = relationship("DiningTable", back_populates="sessions")
+    dining_table = relationship("DiningTable", back_populates="sessions", lazy="selectin")

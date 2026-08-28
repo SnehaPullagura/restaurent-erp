@@ -3,16 +3,21 @@ import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
-from app.core.config import settings
 from app.core.database import Base, get_db
 from app.core.seeder import seed_initial_data
 from app.main import app
 
-# Use SQLite async in-memory or file for test execution
+# Use in-memory SQLite with StaticPool so all connections share the same memory DB
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 
-test_engine = create_async_engine(TEST_DB_URL, echo=False)
+test_engine = create_async_engine(
+    TEST_DB_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+    echo=False,
+)
 TestSessionLocal = async_sessionmaker(bind=test_engine, class_=AsyncSession, expire_on_commit=False)
 
 
@@ -30,6 +35,7 @@ async def prepare_database():
 
     async with TestSessionLocal() as session:
         await seed_initial_data(session)
+        await session.commit()
 
     yield
 
@@ -41,12 +47,9 @@ async def override_get_db():
     async with TestSessionLocal() as session:
         try:
             yield session
-            await session.commit()
         except Exception:
             await session.rollback()
             raise
-        finally:
-            await session.close()
 
 
 app.dependency_overrides[get_db] = override_get_db

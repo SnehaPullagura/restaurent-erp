@@ -14,8 +14,8 @@ class Payment(Base):
     status = Column(String(30), default="PENDING", nullable=False, index=True)  # PENDING, SETTLED, PARTIAL, REFUNDED
     settled_at = Column(DateTime(timezone=True), nullable=True)
 
-    order = relationship("Order", back_populates="payments")
-    transactions = relationship("PaymentTransaction", back_populates="payment", cascade="all, delete-orphan")
+    order = relationship("Order", back_populates="payments", lazy="selectin")
+    transactions = relationship("PaymentTransaction", back_populates="payment", cascade="all, delete-orphan", lazy="selectin")
 
 
 class PaymentTransaction(Base):
@@ -28,4 +28,4 @@ class PaymentTransaction(Base):
     transaction_reference = Column(String(100), nullable=True)  # E.g. UPI Ref # or Card Auth code
     is_success = Column(Boolean, default=True, nullable=False)
 
-    payment = relationship("Payment", back_populates="transactions")
+    payment = relationship("Payment", back_populates="transactions", lazy="selectin")

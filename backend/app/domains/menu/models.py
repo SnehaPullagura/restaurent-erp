@@ -14,7 +14,7 @@ class Menu(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     version = Column(Integer, default=1, nullable=False)
 
-    categories = relationship("MenuCategory", back_populates="menu", cascade="all, delete-orphan")
+    categories = relationship("MenuCategory", back_populates="menu", cascade="all, delete-orphan", lazy="selectin")
 
 
 class MenuCategory(Base):
@@ -27,8 +27,8 @@ class MenuCategory(Base):
     image_url = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    menu = relationship("Menu", back_populates="categories")
-    items = relationship("MenuItem", back_populates="category", cascade="all, delete-orphan")
+    menu = relationship("Menu", back_populates="categories", lazy="selectin")
+    items = relationship("MenuItem", back_populates="category", cascade="all, delete-orphan", lazy="selectin")
 
 
 class MenuItem(Base):
@@ -51,9 +51,9 @@ class MenuItem(Base):
     is_available = Column(Boolean, default=True, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    category = relationship("MenuCategory", back_populates="items")
-    variants = relationship("MenuItemVariant", back_populates="menu_item", cascade="all, delete-orphan")
-    modifier_groups = relationship("ModifierGroup", back_populates="menu_item", cascade="all, delete-orphan")
+    category = relationship("MenuCategory", back_populates="items", lazy="selectin")
+    variants = relationship("MenuItemVariant", back_populates="menu_item", cascade="all, delete-orphan", lazy="selectin")
+    modifier_groups = relationship("ModifierGroup", back_populates="menu_item", cascade="all, delete-orphan", lazy="selectin")
 
 
 class MenuItemVariant(Base):
@@ -66,7 +66,7 @@ class MenuItemVariant(Base):
     is_default = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    menu_item = relationship("MenuItem", back_populates="variants")
+    menu_item = relationship("MenuItem", back_populates="variants", lazy="selectin")
 
 
 class ModifierGroup(Base):
@@ -78,8 +78,8 @@ class ModifierGroup(Base):
     max_selection = Column(Integer, default=1, nullable=False)
     is_required = Column(Boolean, default=False, nullable=False)
 
-    menu_item = relationship("MenuItem", back_populates="modifier_groups")
-    modifiers = relationship("Modifier", back_populates="modifier_group", cascade="all, delete-orphan")
+    menu_item = relationship("MenuItem", back_populates="modifier_groups", lazy="selectin")
+    modifiers = relationship("Modifier", back_populates="modifier_group", cascade="all, delete-orphan", lazy="selectin")
 
 
 class Modifier(Base):
@@ -91,4 +91,4 @@ class Modifier(Base):
     is_default = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    modifier_group = relationship("ModifierGroup", back_populates="modifiers")
+    modifier_group = relationship("ModifierGroup", back_populates="modifiers", lazy="selectin")

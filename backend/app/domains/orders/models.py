@@ -29,10 +29,10 @@ class Order(Base):
     notes = Column(Text, nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
-    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
-    timeline = relationship("OrderTimeline", back_populates="order", cascade="all, delete-orphan")
-    payments = relationship("Payment", back_populates="order", cascade="all, delete-orphan")
-    invoices = relationship("Invoice", back_populates="order", cascade="all, delete-orphan")
+    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan", lazy="selectin")
+    timeline = relationship("OrderTimeline", back_populates="order", cascade="all, delete-orphan", lazy="selectin")
+    payments = relationship("Payment", back_populates="order", cascade="all, delete-orphan", lazy="selectin")
+    invoices = relationship("Invoice", back_populates="order", cascade="all, delete-orphan", lazy="selectin")
 
 
 class OrderItem(Base):
@@ -53,8 +53,8 @@ class OrderItem(Base):
     special_instructions = Column(Text, nullable=True)
     status = Column(String(30), default="PENDING", nullable=False)  # PENDING, KITCHEN_SENT, PREPARING, READY, SERVED, CANCELLED
 
-    order = relationship("Order", back_populates="items")
-    modifiers = relationship("OrderItemModifier", back_populates="order_item", cascade="all, delete-orphan")
+    order = relationship("Order", back_populates="items", lazy="selectin")
+    modifiers = relationship("OrderItemModifier", back_populates="order_item", cascade="all, delete-orphan", lazy="selectin")
 
 
 class OrderItemModifier(Base):
@@ -67,7 +67,7 @@ class OrderItemModifier(Base):
     quantity = Column(Integer, default=1, nullable=False)
     total_price = Column(Float, default=0.0, nullable=False)
 
-    order_item = relationship("OrderItem", back_populates="modifiers")
+    order_item = relationship("OrderItem", back_populates="modifiers", lazy="selectin")
 
 
 class OrderTimeline(Base):
@@ -78,4 +78,4 @@ class OrderTimeline(Base):
     triggered_by_id = Column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     notes = Column(String(255), nullable=True)
 
-    order = relationship("Order", back_populates="timeline")
+    order = relationship("Order", back_populates="timeline", lazy="selectin")

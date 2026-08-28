@@ -16,8 +16,8 @@ import {
   Building2,
   BarChart3,
   Bot,
-  Settings,
-  ShieldCheck,
+  Utensils,
+  BookOpen,
 } from "lucide-react";
 
 interface NavItem {
@@ -32,7 +32,8 @@ const navigation: NavItem[] = [
   { name: "Point of Sale (POS)", href: "/dashboard/pos", icon: Store },
   { name: "Floor & Tables", href: "/dashboard/tables", icon: Grid },
   { name: "Kitchen Display (KDS)", href: "/dashboard/kds", icon: ChefHat },
-  { name: "Menu & Recipes (BOM)", href: "/dashboard/menu", icon: Settings },
+  { name: "Menu Catalog", href: "/dashboard/menu", icon: Utensils },
+  { name: "Recipe BOM Costing", href: "/dashboard/recipes", icon: BookOpen },
   { name: "Ledger Inventory", href: "/dashboard/inventory", icon: Boxes },
   { name: "Procurement & POs", href: "/dashboard/procurement", icon: Truck },
   { name: "Guest CRM & Loyalty", href: "/dashboard/crm", icon: Users },
@@ -42,7 +43,6 @@ const navigation: NavItem[] = [
   { name: "Multi-Branch HQ", href: "/dashboard/multibranch", icon: Building2 },
   { name: "BI & Reporting", href: "/dashboard/reports", icon: BarChart3 },
   { name: "AI Restaurant Engine", href: "/dashboard/ai", icon: Bot, badge: "AI" },
-  { name: "Security & Audit", href: "/dashboard/audit", icon: ShieldCheck },
 ];
 
 export default function Sidebar() {

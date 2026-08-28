@@ -35,18 +35,24 @@ async def lifespan(app: FastAPI):
     """Application lifespan manager for startup and shutdown routines."""
     logger.info("Initializing RestaurantOS ERP backend engine...")
 
-    # Create tables automatically for development / testing
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    try:
+        # Create tables automatically for development / testing
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
 
-    # Run system seeding
-    async with AsyncSessionLocal() as session:
-        await seed_initial_data(session)
+        # Run system seeding
+        async with AsyncSessionLocal() as session:
+            await seed_initial_data(session)
+    except Exception as e:
+        logger.warning(f"Database auto-initialization skipped or deferred: {e}")
 
     yield
 
     logger.info("Shutting down RestaurantOS ERP backend engine...")
-    await engine.dispose()
+    try:
+        await engine.dispose()
+    except Exception:
+        pass
 
 
 app = FastAPI(

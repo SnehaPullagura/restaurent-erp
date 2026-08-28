@@ -21,4 +21,4 @@ class Invoice(Base):
     grand_total = Column(Float, nullable=False)
     pdf_url = Column(String(255), nullable=True)
 
-    order = relationship("Order", back_populates="invoices")
+    order = relationship("Order", back_populates="invoices", lazy="selectin")
