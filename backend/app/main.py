@@ -11,6 +11,9 @@ from app.core.middleware import RequestIdMiddleware
 from app.core.seeder import seed_initial_data
 from app.domains.identity.api import router as auth_router, users_router, roles_router
 from app.domains.organizations.api import router as orgs_router
+from app.domains.tables.api import router as tables_router
+from app.domains.menu.api import router as menu_router
+from app.domains.recipes.api import router as recipes_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("restaurantos")
@@ -86,3 +89,6 @@ app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(users_router, prefix=settings.API_V1_STR)
 app.include_router(roles_router, prefix=settings.API_V1_STR)
 app.include_router(orgs_router, prefix=settings.API_V1_STR)
+app.include_router(tables_router, prefix=settings.API_V1_STR)
+app.include_router(menu_router, prefix=settings.API_V1_STR)
+app.include_router(recipes_router, prefix=settings.API_V1_STR)
