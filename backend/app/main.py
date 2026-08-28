@@ -23,6 +23,7 @@ from app.domains.customers.api import router as customers_router, reservations_r
 from app.domains.employees.api import router as workforce_router
 from app.domains.finance.api import router as finance_router
 from app.domains.multibranch.api import router as multibranch_router
+from app.domains.analytics.api import router as analytics_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("restaurantos")
@@ -111,3 +112,4 @@ app.include_router(reservations_router, prefix=settings.API_V1_STR)
 app.include_router(workforce_router, prefix=settings.API_V1_STR)
 app.include_router(finance_router, prefix=settings.API_V1_STR)
 app.include_router(multibranch_router, prefix=settings.API_V1_STR)
+app.include_router(analytics_router, prefix=settings.API_V1_STR)
