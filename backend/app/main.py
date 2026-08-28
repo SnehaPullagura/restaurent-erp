@@ -17,6 +17,7 @@ from app.domains.recipes.api import router as recipes_router
 from app.domains.orders.api import router as orders_router
 from app.domains.payments.api import router as payments_router
 from app.domains.kitchen.api import router as kitchen_router
+from app.domains.inventory.api import router as inventory_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("restaurantos")
@@ -98,3 +99,4 @@ app.include_router(recipes_router, prefix=settings.API_V1_STR)
 app.include_router(orders_router, prefix=settings.API_V1_STR)
 app.include_router(payments_router, prefix=settings.API_V1_STR)
 app.include_router(kitchen_router, prefix=settings.API_V1_STR)
+app.include_router(inventory_router, prefix=settings.API_V1_STR)
