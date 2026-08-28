@@ -1,0 +1,88 @@
+import logging
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.core.config import settings
+from app.core.database import AsyncSessionLocal, engine, Base
+from app.core.exceptions import AppException
+from app.core.middleware import RequestIdMiddleware
+from app.core.seeder import seed_initial_data
+from app.domains.identity.api import router as auth_router, users_router, roles_router
+from app.domains.organizations.api import router as orgs_router
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("restaurantos")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan manager for startup and shutdown routines."""
+    logger.info("Initializing RestaurantOS ERP backend engine...")
+
+    # Create tables automatically for development / testing
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    # Run system seeding
+    async with AsyncSessionLocal() as session:
+        await seed_initial_data(session)
+
+    yield
+
+    logger.info("Shutting down RestaurantOS ERP backend engine...")
+    await engine.dispose()
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    lifespan=lifespan,
+)
+
+# CORS Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Request ID & Audit Middleware
+app.add_middleware(RequestIdMiddleware)
+
+
+# Global Exception Handler
+@app.exception_handler(AppException)
+async def app_exception_handler(request: Request, exc: AppException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "error": exc.detail,
+            "request_id": getattr(request.state, "request_id", None),
+        },
+    )
+
+
+# Health Check
+@app.get("/health", tags=["Health"])
+async def health_check():
+    return {
+        "status": "healthy",
+        "app": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "environment": settings.ENVIRONMENT,
+    }
+
+
+# Register Domain API Routers
+app.include_router(auth_router, prefix=settings.API_V1_STR)
+app.include_router(users_router, prefix=settings.API_V1_STR)
+app.include_router(roles_router, prefix=settings.API_V1_STR)
+app.include_router(orgs_router, prefix=settings.API_V1_STR)
