@@ -21,6 +21,7 @@ from app.domains.inventory.api import router as inventory_router
 from app.domains.procurement.api import router as procurement_router
 from app.domains.customers.api import router as customers_router, reservations_router
 from app.domains.employees.api import router as workforce_router
+from app.domains.finance.api import router as finance_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("restaurantos")
@@ -107,3 +108,4 @@ app.include_router(procurement_router, prefix=settings.API_V1_STR)
 app.include_router(customers_router, prefix=settings.API_V1_STR)
 app.include_router(reservations_router, prefix=settings.API_V1_STR)
 app.include_router(workforce_router, prefix=settings.API_V1_STR)
+app.include_router(finance_router, prefix=settings.API_V1_STR)
