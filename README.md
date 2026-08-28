@@ -1,11 +1,5 @@
 # RestaurantOS ERP — Enterprise Restaurant Management & Intelligence System
 
-[![Architecture](https://img.shields.io/badge/Architecture-Modular%20Monolith-blue.svg)](docs/ARCHITECTURE.md)
-[![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLAlchemy%202.0-green.svg)](backend/)
-[![Frontend](https://img.shields.io/badge/Frontend-Next.js%2014%20App%20Router-black.svg)](frontend/)
-[![Database](https://img.shields.io/badge/Database-PostgreSQL%2016-blue.svg)](docs/DATABASE_DESIGN.md)
-[![License](https://img.shields.io/badge/License-Proprietary-red.svg)](docs/PROJECT_HANDOVER.md)
-
 **RestaurantOS ERP** is an enterprise-grade, multi-branch Restaurant Management and ERP platform designed to unify the complete operational and financial lifecycle of restaurants, cafés, quick-service chains (QSR), and multi-outlet hospitality groups.
 
 ---
@@ -27,56 +21,136 @@ $$\text{Sold} \longrightarrow \text{Consumed} \longrightarrow \text{Purchased} \
 
 ---
 
-## 🏗️ Architecture Overview
+## 📦 Dependencies
 
-```text
-restaurent-erp/
-├── docs/                      # Master specifications, ADRs, and documentation
-├── backend/                   # Python FastAPI Modular Monolith (38 Domains)
-│   ├── app/
-│   │   ├── core/              # Config, Security, Database, Events, Workflow Engine
-│   │   ├── domains/           # Domain modules (Identity, POS, Orders, Kitchen, Inventory, etc.)
-│   │   └── workers/           # Celery background tasks & schedulers
-│   ├── migrations/            # Alembic schema versioning
-│   └── tests/                 # Unit, Integration, and E2E test suites
-├── frontend/                  # Next.js 14 (App Router), TypeScript, Tailwind CSS, Zustand
-│   └── src/
-│       ├── app/               # Application routes (POS, KDS, Inventory, Finance, AI, etc.)
-│       ├── components/        # Design system & shared UI components
-│       └── features/          # Domain-specific UI features & client state
-└── infrastructure/            # Docker Compose, Prometheus, Grafana, Nginx configs
-```
+### Required System Prerequisites
+- **Python**: Version 3.11+ or 3.12+
+- **Node.js**: Version 18.x or 20.x LTS with `npm`
+- **Docker & Docker Compose**: (Optional, for containerized deployment)
+- **Database**: PostgreSQL 16+ or SQLite (pre-configured for zero-config local development)
+- **Caching & Message Broker**: Redis 7.x
 
 ---
 
-## 🚀 Quick Start (Local Development)
+## 💻 Installation
 
-### Prerequisites
-- Docker & Docker Compose
-- Python 3.11+
-- Node.js 20+ & npm
-
-### Starting with Docker Compose
+### 1. Clone the Repository
 ```bash
-# Clone the repository
 git clone https://github.com/SnehaPullagura/restaurent-erp.git
 cd restaurent-erp
-
-# Copy environment variables
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-
-# Launch all services (FastAPI, Next.js, PostgreSQL, Redis, Celery, Prometheus)
-docker compose -f infrastructure/docker-compose.yml up --build
 ```
 
-- **Web Dashboard & POS**: [http://localhost:3000](http://localhost:3000)
-- **API Documentation (Swagger UI)**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Prometheus Metrics**: [http://localhost:9090](http://localhost:9090)
+### 2. Install Backend Python Dependencies
+```bash
+cd backend
+python -m venv venv
+
+# On Linux/macOS:
+source venv/bin/activate
+# On Windows (PowerShell/CMD):
+venv\Scripts\activate
+
+pip install -r requirements.txt
+cd ..
+```
+
+### 3. Install Frontend Node Dependencies
+```bash
+cd frontend
+npm install
+cd ..
+```
 
 ---
 
-## 📚 Master Documentation Index
+## 🔨 Build
+
+### Building Frontend Production Bundle
+```bash
+cd frontend
+npm run build
+cd ..
+```
+
+### Building Docker Containers
+```bash
+# Build Docker images for backend and frontend services
+docker compose build
+# Or using the root Makefile:
+make build
+```
+
+---
+
+## 🚀 Run
+
+### Option 1: Running with Docker Compose (Recommended)
+```bash
+docker compose up --build
+```
+
+### Option 2: Running with Makefile
+```bash
+make run
+```
+
+### Option 3: Running Backend and Frontend Locally
+
+#### Start Backend API Engine:
+```bash
+cd backend
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+#### Start Frontend Next.js Application:
+```bash
+cd frontend
+npm run dev
+```
+
+---
+
+## 📖 Usage
+
+### Application Access Points
+- **Web Dashboard & POS Interface**: [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
+- **Interactive REST API Documentation (Swagger UI)**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Alternative API Docs (ReDoc)**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+- **Health Check Endpoint**: [http://localhost:8000/health](http://localhost:8000/health)
+
+### Pre-Seeded Default Superadmin Credentials
+- **Email**: `admin@restaurantos.io`
+- **Password**: `AdminPassword@123`
+
+### Operational Modules
+- **Point of Sale (POS)**: `/dashboard/pos`
+- **Floor & Tables Management**: `/dashboard/tables`
+- **Kitchen Display System (KDS)**: `/dashboard/kds`
+- **Menu Catalog & Pricing**: `/dashboard/menu`
+- **Recipe BOM Costing**: `/dashboard/recipes`
+- **Stock Ledger & Wastage**: `/dashboard/inventory`
+- **Procurement & Goods Receipt (GRN)**: `/dashboard/procurement`
+- **Customer CRM & Loyalty**: `/dashboard/crm`
+- **Table Reservations**: `/dashboard/reservations`
+- **Workforce & Payroll**: `/dashboard/workforce`
+- **Financial General Ledger**: `/dashboard/finance`
+- **Multi-Branch HQ Command**: `/dashboard/multibranch`
+- **BI Reporting Suite**: `/dashboard/reports`
+- **AI Intelligence & Assistant**: `/dashboard/ai`
+
+---
+
+## 🧪 Testing
+
+Execute the automated test suite covering all 38 enterprise domains:
+```bash
+cd backend
+pytest -v
+```
+
+---
+
+## 📚 Documentation Index
 
 - 📋 [Master Project Handover](docs/PROJECT_HANDOVER.md)
 - 🏛️ [System Architecture](docs/ARCHITECTURE.md)
@@ -95,9 +169,4 @@ docker compose -f infrastructure/docker-compose.yml up --build
 ## 🔒 Security & Compliance
 - Strict Role-Based Access Control (RBAC) with granular permissions.
 - Centralized, immutable audit trail for all business-critical state transitions.
-- Secure JWT token rotation with session blacklisting and Argon2 password hashing.
-
----
-
-## 📄 License
-Proprietary and Confidential. Developed for RestaurantOS ERP.
+- Secure JWT token rotation with session blacklisting.
