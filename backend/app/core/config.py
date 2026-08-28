@@ -29,24 +29,22 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8000",
     ]
 
-    # Database
-    DATABASE_URL: str = (
+    # Database: defaults to SQLite for zero-config local development, or PostgreSQL when configured
+    DATABASE_URL: str = os.getenv(
+        "DATABASE_URL",
         "sqlite+aiosqlite:///./restaurantos.db"
-        if os.getenv("USE_SQLITE", "false").lower() == "true"
-        else "postgresql+asyncpg://restaurantos:restaurantos_secret@localhost:5432/restaurantos_db"
     )
-    SYNC_DATABASE_URL: str = (
+    SYNC_DATABASE_URL: str = os.getenv(
+        "SYNC_DATABASE_URL",
         "sqlite:///./restaurantos.db"
-        if os.getenv("USE_SQLITE", "false").lower() == "true"
-        else "postgresql://restaurantos:restaurantos_secret@localhost:5432/restaurantos_db"
     )
 
     # Redis
-    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
     # Celery
-    CELERY_BROKER_URL: str = "redis://localhost:6379/1"
-    CELERY_RESULT_BACKEND: str = "redis://localhost:6379/2"
+    CELERY_BROKER_URL: str = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/1")
+    CELERY_RESULT_BACKEND: str = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
 
     # Seed Defaults
     FIRST_SUPERADMIN_EMAIL: str = "admin@restaurantos.io"
