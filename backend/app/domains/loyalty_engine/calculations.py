@@ -3,7 +3,7 @@ Gamified Loyalty & Points Redemption - Mathematical & Financial Quantitative Cal
 Part of RestaurantOS ERP Enterprise Modular Monolith.
 """
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from dataclasses import dataclass
 
 
@@ -65,3 +65,63 @@ class LoyaltyEngineCalculationEngine:
             standard_deviation=round(std_dev, 4),
             confidence_interval_95=(round(mean_diff - margin_error, 2), round(mean_diff + margin_error, 2)),
         )
+
+    @staticmethod
+    def calculate_points_earned(
+        spend_amount: float,
+        tier: str = "BRONZE",
+        promo_multiplier: float = 1.0,
+        is_birthday_bonus: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Calculate points earned for restaurant spend based on membership tiers.
+        Base points: 10 points per $1.00 spent.
+        Tier multipliers: BRONZE 1.0x, SILVER 1.25x, GOLD 1.5x, PLATINUM 2.0x.
+        """
+        tier_multipliers = {
+            "BRONZE": 1.0,
+            "SILVER": 1.25,
+            "GOLD": 1.5,
+            "PLATINUM": 2.0,
+        }
+        tier_mult = tier_multipliers.get(tier.upper(), 1.0)
+        base_points = int(math.floor(spend_amount * 10.0))
+
+        tier_points = int(math.floor(base_points * tier_mult))
+        promo_points = int(math.floor(tier_points * promo_multiplier))
+        birthday_bonus = 100 if is_birthday_bonus else 0
+        total_points = promo_points + birthday_bonus
+
+        return {
+            "spend_amount": round(spend_amount, 2),
+            "tier": tier.upper(),
+            "tier_multiplier": tier_mult,
+            "base_points": base_points,
+            "promo_points": promo_points,
+            "birthday_bonus_points": birthday_bonus,
+            "total_points_earned": total_points,
+        }
+
+    @staticmethod
+    def calculate_points_redemption(
+        points_available: int,
+        points_to_redeem: int,
+        point_value_dollars: float = 0.01,
+    ) -> Dict[str, Any]:
+        """
+        Convert points to bill discount dollars and compute remaining point balance.
+        """
+        if points_to_redeem <= 0:
+            raise ValueError("Points to redeem must be greater than 0")
+        if points_to_redeem > points_available:
+            raise ValueError(f"Insufficient points: {points_available} available, {points_to_redeem} requested")
+
+        discount_dollars = round(points_to_redeem * point_value_dollars, 2)
+        remaining = points_available - points_to_redeem
+
+        return {
+            "points_redeemed": points_to_redeem,
+            "discount_amount_dollars": discount_dollars,
+            "remaining_points": remaining,
+            "point_conversion_rate": point_value_dollars,
+        }
